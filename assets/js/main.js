@@ -1,4 +1,35 @@
 (() => {
+  /* Welcome intro: show once per browser tab; users can enter or skip. */
+  const welcome = document.getElementById('welcome');
+  if (welcome) {
+    const enter = document.getElementById('welcomeEnter');
+    const body = document.body;
+    const seenKey = 'pabitraPortfolioWelcomeSeen';
+    let introTimer;
+    const closeWelcome = () => {
+      if (!welcome || welcome.classList.contains('leaving')) return;
+      clearTimeout(introTimer);
+      welcome.classList.add('leaving');
+      body.classList.remove('welcome-active');
+      body.classList.add('welcome-done');
+      try { sessionStorage.setItem(seenKey, '1'); } catch (e) {}
+      setTimeout(() => welcome.remove(), 900);
+    };
+    let alreadySeen = false;
+    try { alreadySeen = sessionStorage.getItem(seenKey) === '1'; } catch (e) {}
+    if (alreadySeen) {
+      welcome.remove();
+    } else {
+      body.classList.add('welcome-active');
+      if (enter) enter.addEventListener('click', closeWelcome);
+      introTimer = setTimeout(closeWelcome, matchMedia('(prefers-reduced-motion: reduce)').matches ? 900 : 6200);
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && body.classList.contains('welcome-active')) closeWelcome();
+      });
+      const skip = document.querySelector('.skip-welcome');
+      if (skip) skip.addEventListener('click', closeWelcome);
+    }
+  }
   /* ==========================================================
      Helpers
   ========================================================== */
@@ -245,13 +276,13 @@
      Scroll progress + animated background color per section
   ========================================================== */
   const palette = {
-    chalk: [243, 243, 239],
-    mist: [217, 230, 232],
-    blue: [40, 61, 157],
-    carbon: [17, 25, 27],
-    linen: [232, 224, 210],
-    sage: [213, 225, 216],
-    lavender: [225, 224, 237]
+    chalk: [246, 243, 236],       // warm ivory
+    mist: [231, 237, 231],        // soft sage mist
+    blue: [32, 58, 56],           // deep forest teal
+    carbon: [20, 40, 39],         // deep forest charcoal
+    linen: [239, 231, 217],       // warm linen
+    sage: [219, 229, 219],        // muted sage
+    lavender: [229, 226, 216]     // quiet warm stone
   };
 
   const toneSections = $$('[data-tone]');
